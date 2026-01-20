@@ -11,6 +11,7 @@ and a LED output.
 
 #define LED_PIN GPIO_NUM_10         // Choose your LED pin
 #define BUTTON_PIN GPIO_NUM_11      // Choose your button pin
+#define ALLOW_BUTTON_PIN GPIO_NUM_12
 
 
 void app_main(void) {
@@ -29,33 +30,43 @@ void app_main(void) {
     gpio_pulldown_en(BUTTON_PIN);
     gpio_intr_disable(BUTTON_PIN);
 
+    // Configures Allow Button Input
+    gpio_reset_pin(ALLOW_BUTTON_PIN);
+    gpio_set_direction(ALLOW_BUTTON_PIN, GPIO_MODE_INPUT);
+    gpio_pullup_dis(ALLOW_BUTTON_PIN);
+    gpio_pulldown_en(ALLOW_BUTTON_PIN);
+    gpio_intr_disable(ALLOW_BUTTON_PIN);
+
     int four_click = 0;
     bool full_click = true;
     while (1) {
     // TO-DO: Implement LED toggle and button logic here
-        if (gpio_get_level(BUTTON_PIN) && full_click == true) 
-        {
-            full_click = false;
-            four_click+=1;
-            if (four_click % 4 == 0)
+    if (gpio_get_level(ALLOW_BUTTON_PIN))
+        {    
+            if (gpio_get_level(BUTTON_PIN) && full_click == true) 
             {
-                gpio_set_level(LED_PIN, 0);
-                if(four_click == 4)
+                full_click = false;
+                four_click+=1;
+                if (four_click % 4 == 0)
                 {
-                    four_click = 0;
+                    gpio_set_level(LED_PIN, 0);
+                    if(four_click == 4)
+                    {
+                        four_click = 0;
+                    }
                 }
+                else if (four_click % 2 == 0)
+                {
+                    gpio_set_level(LED_PIN, 1);
+                }
+                vTaskDelay(100/ portTICK_PERIOD_MS); 
             }
-            else if (four_click % 2 == 0)
+            if (!gpio_get_level(BUTTON_PIN))
             {
-                gpio_set_level(LED_PIN, 1);
+                full_click = true;
             }
-            vTaskDelay(100/ portTICK_PERIOD_MS); 
+            vTaskDelay(10 / portTICK_PERIOD_MS);
         }
-        if (!gpio_get_level(BUTTON_PIN))
-        {
-            full_click = true;
-        }
-        vTaskDelay(10 / portTICK_PERIOD_MS);
     }
 
 }
