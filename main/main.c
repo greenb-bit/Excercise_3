@@ -1,3 +1,10 @@
+/*
+Brayden Green 1/20/2025
+
+This code swithces on and off an LED every other
+time a button is pressed. It has a button input
+and a LED output.
+*/
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/gpio.h"
